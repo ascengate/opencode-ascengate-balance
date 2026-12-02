@@ -1,8 +1,8 @@
-// Desktop part: a pill above the composer of each session, and a titlebar pill on every screen. Window code only,
+// Desktop part: a pill above the composer of each session, and a titlebar pill on every screen, and a bottom strip outside sessions. Window code only,
 // so it runs where there is no `process`; bundled to one CJS file by vite.
-import { onCleanup } from "solid-js"
+import { createRenderEffect, onCleanup } from "solid-js"
 import { createStore, produce } from "solid-js/store"
-import { Command, ComposerPill, createKeyed, Plugin, TitlebarItem } from "@opencode/plugin/gui"
+import { Command, ComposerPill, createKeyed, Plugin, Slot, TitlebarItem } from "@opencode/plugin/gui"
 import { AscengateBalance } from "./rpc.ts"
 import { createRefresher, type View } from "./refresher.ts"
 import { detailLines, dictionary, flatten, footerLabel, textFrom } from "./text.ts"
@@ -76,6 +76,26 @@ export default Plugin.define({
         icon: ctx.icons.coin,
         run: () => void refresh(true),
       }
+    })
+
+    // Home and other screens without a session have no composer pill, and the titlebar pill shows its amount only
+    // on hover. A thin strip at the bottom shows it there; in a session the composer pill already does.
+    ctx.add(Slot, {
+      at: "window.bottom",
+      render: () => {
+        const strip = document.createElement("div")
+        strip.style.cssText = "padding:3px 12px;font-size:12px;text-align:right;opacity:.75;cursor:pointer"
+        strip.addEventListener("click", () => void refresh(true))
+        createRenderEffect(() => {
+          const t = textFrom(translate)
+          const hidden = ctx.sessions.current() !== undefined || view.status === "unconfigured" || view.status === "loading"
+          strip.style.display = hidden ? "none" : "block"
+          if (hidden) return
+          strip.textContent = view.balance === undefined ? `${t.brand}: ${t.unavailable}` : footerLabel(view.balance, t)
+          strip.style.color = view.balance?.empty ? "var(--v2-text-text-danger, #e5484d)" : ""
+        })
+        return strip
+      },
     })
 
     ctx.add(Command, () => ({

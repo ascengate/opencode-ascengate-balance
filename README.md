@@ -6,7 +6,7 @@ Ascengate balance for [OpenCode](https://opencode.ai) v2, in the terminal and th
 /private/tmp/project    Ascengate $19.99
 ```
 
-- **Desktop app:** a coin pill in the window titlebar on every screen, home included (hover for the amount, click to refresh), and a pill above the composer of each session. OpenCode has no slot in the model/effort row, so the balance cannot sit there. Click it for the exact amounts and a refresh row; the label is amber when the last update failed and red when nothing is left. The command palette has **Refresh Ascengate balance**.
+- **Desktop app:** a coin pill in the window titlebar on every screen, home included (the amount shows only on hover; click to refresh), a pill above the composer of each session, and a thin strip at the bottom of the window on screens without a session, where neither shows the amount. OpenCode has no slot in the model/effort row, so the balance cannot sit there. Click it for the exact amounts and a refresh row; the label is amber when the last update failed and red when nothing is left. The command palette has **Refresh Ascengate balance**.
 - Red when nothing is left (requests are blocked). Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies the footer greys out the last good amount, or says "balance unavailable". Upstream error text is never shown, only a translated reason.
 - Refreshes every 30 s, and 1.5 s after a model request finishes (at most once per 5 s).
 - `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update.
