@@ -6,11 +6,26 @@ Ascengate balance for [OpenCode](https://opencode.ai) v2, in the terminal and th
 /private/tmp/project    Ascengate $19.99
 ```
 
-- **Desktop app:** a coin pill in the window titlebar on every screen, home included (the amount shows only on hover; click to refresh), a pill above the composer of each session, and a thin strip at the bottom of the window on screens without a session, where neither shows the amount. OpenCode has no slot in the model/effort row, so the balance cannot sit there. Click it for the exact amounts and a refresh row; the label is amber when the last update failed and red when nothing is left. The command palette has **Refresh Ascengate balance**.
-- Red when nothing is left (requests are blocked). Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies the footer greys out the last good amount, or says "balance unavailable". Upstream error text is never shown, only a translated reason.
+Common to both:
+
+- Shows `available_usd`, or the key's remaining limit when that is smaller (then it adds "key limit"). Red or empty-state handling when nothing is left (requests are blocked).
+- Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies it says "balance unavailable" (the terminal also greys out the last good amount). Upstream error text is never shown, only a translated reason.
 - Refreshes every 30 s, and 1.5 s after a model request finishes (at most once per 5 s).
-- `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update.
-- English and Russian, following `LC_ALL` / `LANG`.
+
+## Terminal
+
+The amount sits in the prompt footer, on the home screen and in every session. `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update. English and Russian, following `LC_ALL` / `LANG`.
+
+## Desktop app
+
+A **coin icon in the window titlebar**, on every screen. It shows no text by itself: OpenCode displays a titlebar pill's label only while you **hover** it.
+
+- **Hover the coin** to read the amount: `Ascengate $19.99`, `Ascengate $3.50 · key limit`, or `Ascengate: balance unavailable`.
+- **Click the coin** to refresh now. **Refresh Ascengate balance** is also in the command palette.
+- The coin appears once a key is found.
+- The strings follow the app's language setting (English and Russian).
+
+The desktop plugin API has no slot in the model/effort row and no always-visible text in the titlebar, so a hover label is as visible as a plugin can make the amount there.
 
 ## Install
 
