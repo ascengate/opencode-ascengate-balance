@@ -1,0 +1,56 @@
+# opencode-ascengate-balance
+
+Ascengate balance for [OpenCode](https://opencode.ai) v2. Same idea as `dsh-ascengate-balance` and `tern-ascengate-balance`: it shows `available_usd` from `GET {BASE_URL}/v1/balance` in the prompt footer, or the key's remaining limit when that is smaller (the footer then adds "key limit").
+
+```
+/private/tmp/project    Ascengate $19.99
+```
+
+- Red when nothing is left (requests are blocked). Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies the footer greys out the last good amount, or says "balance unavailable". Upstream error text is never shown, only a translated reason.
+- Refreshes every 30 s, and 1.5 s after a model request finishes (at most once per 5 s).
+- `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update.
+- English and Russian, following `LC_ALL` / `LANG`.
+
+## Install
+
+```sh
+opencode plugin add @ascengate/opencode-ascengate-balance
+```
+
+or add it to the config yourself:
+
+```jsonc
+// ~/.config/opencode/opencode.jsonc
+{
+  "plugins": ["@ascengate/opencode-ascengate-balance"]
+}
+```
+
+One entry loads both halves: the server part holds the key and calls the gateway, the TUI part draws the footer and works against a remote server too. For a local checkout, put its path in `plugins` instead.
+
+## Key and URL
+
+Nothing to configure if requests already go through an `ascengate` provider. The server part takes, in order:
+
+| | Sources |
+|---|---|
+| API key | plugin option `apiKey`, the provider's `settings.apiKey`, the provider's active `/connect` key, `ASCENGATE_API_KEY` |
+| Base URL | plugin option `baseURL`, the provider's `settings.baseURL`, `ASCENGATE_BASE_URL`, default `https://ascengate.me/v1` |
+
+The provider is `ascengate` unless you name another:
+
+```jsonc
+{ "plugins": [{ "package": "@ascengate/opencode-ascengate-balance", "options": { "provider": "my-gateway" } }] }
+```
+
+A trailing `/v1` is fine, it is never doubled. The key is sent only to the base URL (redirects are not followed), never logged, and never leaves the server process: the TUI receives amounts and reason codes only.
+
+## Develop
+
+```sh
+pnpm install
+pnpm test          # node --test: URL, exact decimals, key-limit choice, cache, failures
+pnpm typecheck
+```
+
+Not checked against a gateway under failure (401/403 against the real one): those paths are covered by unit tests with a fake `fetch`. The 200 path was checked against the real gateway through OpenCode 2.4.2, in a PTY.
