@@ -10,14 +10,14 @@ const referenced = new Set()
 for (const target of Object.values(pkg.exports ?? {})) {
   if (typeof target === 'string' && !target.includes('*')) referenced.add(target)
 }
-for (const part of ['.', './tui', './rpc']) {
+for (const part of ['.', './tui', './rpc', './gui-experimental']) {
   if (typeof pkg.exports?.[part] !== 'string') problems.push(`exports["${part}"] must be a path string`)
 }
 for (const file of referenced) {
   if (!existsSync(file)) problems.push(`referenced file is missing: ${file}`)
 }
 
-const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
+const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
 const shipped = new Set(packed[0].files.map(file => file.path))
 for (const file of referenced) {
   if (!shipped.has(file.replace(/^\.\//, ''))) problems.push(`not in the tarball: ${file}`)
@@ -26,7 +26,7 @@ for (const file of referenced) {
 for (const file of shipped) {
   if (file.startsWith('test/')) problems.push(`test file in the tarball: ${file}`)
 }
-for (const file of ['src/balance.ts', 'src/service.ts', 'src/text.ts', 'src/wire.ts']) {
+for (const file of ['src/balance.ts', 'src/service.ts', 'src/text.ts', 'src/wire.ts', 'src/refresher.ts']) {
   if (!shipped.has(file)) problems.push(`not in the tarball: ${file}`)
 }
 

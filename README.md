@@ -1,11 +1,12 @@
 # opencode-ascengate-balance
 
-Ascengate balance for [OpenCode](https://opencode.ai) v2. Same idea as `dsh-ascengate-balance` and `tern-ascengate-balance`: it shows `available_usd` from `GET {BASE_URL}/v1/balance` in the prompt footer, or the key's remaining limit when that is smaller (the footer then adds "key limit").
+Ascengate balance for [OpenCode](https://opencode.ai) v2, in the terminal and the desktop app. Same idea as `dsh-ascengate-balance` and `tern-ascengate-balance`: it shows `available_usd` from `GET {BASE_URL}/v1/balance` in the prompt footer, or the key's remaining limit when that is smaller (the footer then adds "key limit").
 
 ```
 /private/tmp/project    Ascengate $19.99
 ```
 
+- **Desktop app:** a pill above the composer of each session (not on the home screen). Click it for the exact amounts and a refresh row; the label is amber when the last update failed and red when nothing is left. The command palette has **Refresh Ascengate balance**.
 - Red when nothing is left (requests are blocked). Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies the footer greys out the last good amount, or says "balance unavailable". Upstream error text is never shown, only a translated reason.
 - Refreshes every 30 s, and 1.5 s after a model request finishes (at most once per 5 s).
 - `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update.
@@ -26,7 +27,7 @@ or add it to the config yourself:
 }
 ```
 
-One entry loads both halves: the server part holds the key and calls the gateway, the TUI part draws the footer and works against a remote server too. For a local checkout, put its path in `plugins` instead.
+The desktop app reads only `opencode.json(c)`, not `cli.json`, so list the plugin there (`opencode plugin add` does this). One entry loads every part: the server part holds the key and calls the gateway, the TUI part draws the footer (it works against a remote server too), the desktop part draws the pill. For a local checkout, put its path in `plugins` instead.
 
 ## Key and URL
 
@@ -49,6 +50,7 @@ A trailing `/v1` is fine, it is never doubled. The key is sent only to the base 
 
 ```sh
 pnpm install
+pnpm build         # dist/gui-experimental.cjs, the desktop bundle (needed before pack/publish)
 pnpm test          # node --test: URL, exact decimals, key-limit choice, cache, failures
 pnpm typecheck
 ```

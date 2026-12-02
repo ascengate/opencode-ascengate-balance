@@ -1,7 +1,7 @@
 {
   "name": "@ascengate/opencode-ascengate-balance",
-  "version": "0.1.0",
-  "description": "Ascengate balance in the OpenCode footer",
+  "version": "0.2.0",
+  "description": "Ascengate balance in the OpenCode footer and desktop composer",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,15 +18,19 @@
   "exports": {
     ".": "./src/index.ts",
     "./tui": "./src/tui.tsx",
-    "./rpc": "./src/rpc.ts"
+    "./rpc": "./src/rpc.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "files": [
-    "src"
+    "src",
+    "dist"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "check:package": "node scripts/check-package.mjs"
+    "check:package": "node scripts/check-package.mjs",
+    "build": "vite build",
+    "prepack": "vite build"
   },
   "dependencies": {
     "@opencode/plugin": "^2.4.3"
@@ -41,6 +45,8 @@
     "@opentui/solid": "latest",
     "@types/node": "^24.0.0",
     "solid-js": "^1.9.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vite": "^7.3.8",
+    "vite-plugin-solid": "^2.11.17"
   }
 }

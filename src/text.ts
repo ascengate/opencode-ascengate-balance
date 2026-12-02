@@ -4,6 +4,7 @@ import { formatExact, formatMoney, type Balance, type FailureReason } from "./ba
 
 export type Locale = "en" | "ru"
 
+/** Pass `{}` where `process` does not exist, such as a desktop window: the runtime locale decides then. */
 export function pickLocale(env: Record<string, string | undefined> = process.env): Locale {
   const tag = env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale
   return /^ru/i.test(tag ?? "") ? "ru" : "en"

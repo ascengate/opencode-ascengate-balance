@@ -1,6 +1,6 @@
 # AGENTS.md
 
-OpenCode v2 plugin: shows the Ascengate balance (`GET {BASE_URL}/v1/balance`, spec in `~/Desktop/v1-balance-spec.md`) in the prompt footer. Plain TypeScript source, no build step: OpenCode loads `src/*.ts(x)` directly.
+OpenCode v2 plugin: shows the Ascengate balance (`GET {BASE_URL}/v1/balance`, spec in `~/Desktop/v1-balance-spec.md`) in the prompt footer. Server and TUI parts are plain TypeScript that OpenCode loads directly; the desktop part must be prebuilt (`pnpm build` -> `dist/gui-experimental.cjs`, gitignored, built by `prepack`).
 
 ## Layout
 
@@ -12,6 +12,8 @@ OpenCode v2 plugin: shows the Ascengate balance (`GET {BASE_URL}/v1/balance`, sp
 | `src/service.ts` | Fetch, 30 s cache, 3 s min refresh after failure/force, in-flight de-dup. No OpenCode imports. |
 | `src/balance.ts` | Pure: `balanceUrl`, `parseDecimal` (BigInt), `normalizeBalance`, display formatting. |
 | `src/text.ts` | Pure: en/ru dictionary, footer and dialog text. |
+| `src/refresher.ts` | Shared by TUI and desktop: `View`, `apply`, polling (30 s), post-run refresh. No OpenCode imports. |
+| `src/gui.ts` | Desktop part (`./gui-experimental`). `ComposerPill` + refresh `Command`, runs in a window (no `process`; keep Node APIs out). Bundled by `vite.config.ts`. |
 | `src/tui.tsx` | TUI part (`./tui`). Polls the RPC, renders slot `prompt.footer.status`, `/balance` + palette commands. |
 | `scripts/check-package.mjs` | Manifest paths exist and ship in the tarball; no tests in it. |
 | `test/*.test.ts` | `node --test` (Node strips types). |
@@ -28,13 +30,17 @@ OpenCode v2 plugin: shows the Ascengate balance (`GET {BASE_URL}/v1/balance`, sp
 ## Verify
 
 ```sh
-pnpm test && pnpm typecheck && pnpm check:package
+pnpm test && pnpm typecheck && pnpm build && pnpm check:package
 ```
 
-CI (`.github/workflows/ci.yml`, Node 22.19 and 24) runs the same three with `pnpm install --frozen-lockfile`; run `pnpm install` after touching dependencies so the lockfile stays current.
+CI (`.github/workflows/ci.yml`, Node 22.19 and 24) runs the same four with `pnpm install --frozen-lockfile`; run `pnpm install` after touching dependencies so the lockfile stays current.
 
 ## Release
 
 Bump `version` in `package.json`, commit to `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`. `.github/workflows/release.yml` checks the tag equals `v<version>` and is on `main`, reruns the checks, and runs `npm publish` (public; trusted publishing adds provenance on its own when the repo is public) through npm trusted publishing (OIDC, no token). One-time setup on npmjs.com for `@ascengate/opencode-ascengate-balance`: trusted publisher with owner `ascengate`, repo `opencode-ascengate-balance`, workflow `release.yml`. The first publish of a new package may need a manual `npm publish --access public` before a trusted publisher can be attached. Neither workflow has run yet; a version can never be republished.
 
 Live check without touching the user's service: put `{"plugins":["<repo path>"]}` in a temp dir's `opencode.jsonc`, run `opencode --standalone` there in a PTY (screen via `pyte`), look for `Ascengate $…` in the prompt footer.
+
+## Desktop part: verification gap
+
+The bundle was checked only against a stubbed context (pill output, command, cleanup), not inside `/Applications/OpenCode.app`. The GUI API is experimental; recheck after OpenCode upgrades. `ctx.servers.get("sidecar")` is used for execution events.
