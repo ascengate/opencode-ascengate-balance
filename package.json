@@ -1,6 +1,6 @@
 {
   "name": "@ascengate/opencode-ascengate-balance",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ascengate balance in the OpenCode footer and desktop composer",
   "license": "MIT",
   "repository": {
