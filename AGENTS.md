@@ -13,7 +13,7 @@ OpenCode v2 plugin: shows the Ascengate balance (`GET {BASE_URL}/v1/balance`, sp
 | `src/balance.ts` | Pure: `balanceUrl`, `parseDecimal` (BigInt), `normalizeBalance`, display formatting. |
 | `src/text.ts` | Pure: en/ru dictionary, footer and dialog text. |
 | `src/refresher.ts` | Shared by TUI and desktop: `View`, `apply`, polling (30 s), post-run refresh. No OpenCode imports. |
-| `src/gui.ts` | Desktop part (`./gui-experimental`). `ComposerPill` + refresh `Command`, runs in a window (no `process`; keep Node APIs out). Bundled by `vite.config.ts`. |
+| `src/gui.ts` | Desktop part (`./gui-experimental`). `ComposerPill` + refresh `Command`, runs in a window (no `process`; keep Node APIs out). Strings come from the plugin's `i18n` declaration via `ctx.t`, so they follow the app's language, not `LANG`. Bundled by `vite.config.ts`. |
 | `src/tui.tsx` | TUI part (`./tui`). Polls the RPC, renders slot `prompt.footer.status`, `/balance` + palette commands. |
 | `scripts/check-package.mjs` | Manifest paths exist and ship in the tarball; no tests in it. |
 | `test/*.test.ts` | `node --test` (Node strips types). |
@@ -43,4 +43,4 @@ Live check without touching the user's service: put `{"plugins":["<repo path>"]}
 
 ## Desktop part: verification gap
 
-The bundle was checked only against a stubbed context (pill output, command, cleanup), not inside `/Applications/OpenCode.app`. The GUI API is experimental; recheck after OpenCode upgrades. `ctx.servers.get("sidecar")` is used for execution events.
+The bundle was checked only against a stubbed context (pill output, command, cleanup), not inside `/Applications/OpenCode.app` (2.4.3; its bundle does ship an `Rpc` module, consistent with the docs listing `@opencode/plugin/rpc` as shared). The GUI API is experimental; recheck after OpenCode upgrades. `ctx.servers.get("sidecar")` is used for execution events.

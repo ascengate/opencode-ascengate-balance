@@ -7,7 +7,7 @@ import { dictionary, detailLines, footerLabel, pickLocale } from "./text.ts"
 export default Plugin.define({
   id: "ascengate-balance.tui",
   setup(context) {
-    const t = dictionary(pickLocale())
+    const t = dictionary(pickLocale(process.env))
     const rpc = context.client.rpc(AscengateBalance)
     const [view, update] = context.storage.memory<View>("balance", { initial: { status: "loading" } })
 

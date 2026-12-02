@@ -5,11 +5,13 @@ import { createStore, produce } from "solid-js/store"
 import { Command, ComposerPill, createKeyed, Plugin } from "@opencode/plugin/gui"
 import { AscengateBalance } from "./rpc.ts"
 import { createRefresher, type View } from "./refresher.ts"
-import { detailLines, dictionary, footerLabel, pickLocale } from "./text.ts"
+import { detailLines, dictionary, flatten, footerLabel, textFrom } from "./text.ts"
 
 export default Plugin.define({
+  // The app's own language setting picks the strings, through `ctx.t`.
+  i18n: { en: flatten(dictionary("en")), ru: flatten(dictionary("ru")) },
   setup(ctx) {
-    const t = dictionary(pickLocale({}))
+    const translate = (key: string) => ctx.t(key as never)
     const [view, setView] = createStore<View>({ status: "loading" })
 
     const { refresh, afterRun, start } = createRefresher({
@@ -26,11 +28,11 @@ export default Plugin.define({
       },
     )
 
-    const refreshRow = { id: "refresh", label: t.commandRefresh, run: () => void refresh(true) }
-
     ctx.add(ComposerPill, {
       id: "balance",
       show: () => {
+        const t = textFrom(translate)
+        const refreshRow = { id: "refresh", label: t.commandRefresh, run: () => void refresh(true) }
         if (view.status === "unconfigured" || view.status === "loading") return undefined
         const stale = view.status === "error"
         if (view.balance === undefined) {
@@ -57,7 +59,7 @@ export default Plugin.define({
 
     ctx.add(Command, () => ({
       id: "refresh",
-      title: t.commandRefresh,
+      title: ctx.t("commandRefresh"),
       run: () => void refresh(true),
     }))
 

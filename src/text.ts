@@ -4,8 +4,8 @@ import { formatExact, formatMoney, type Balance, type FailureReason } from "./ba
 
 export type Locale = "en" | "ru"
 
-/** Pass `{}` where `process` does not exist, such as a desktop window: the runtime locale decides then. */
-export function pickLocale(env: Record<string, string | undefined> = process.env): Locale {
+/** The terminal's locale. The desktop part does not use this: it follows the app's locale through `ctx.t`. */
+export function pickLocale(env: Record<string, string | undefined>): Locale {
   const tag = env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale
   return /^ru/i.test(tag ?? "") ? "ru" : "en"
 }
@@ -88,4 +88,28 @@ export function detailLines(balance: Balance, t: Text, stale: boolean): string[]
   else if (balance.limitedByKey) lines.push("", t.limitedNote)
   if (stale) lines.push("", t.stale)
   return lines
+}
+
+const REASONS = Object.keys(en.reason) as FailureReason[]
+
+/** The dictionary as flat i18n keys (`reason_network`), the shape a desktop plugin declares. */
+export function flatten(text: Text): Record<string, string> {
+  const flat: Record<string, string> = {}
+  for (const [key, value] of Object.entries(text)) {
+    if (typeof value === "string") flat[key] = value
+    else for (const reason of REASONS) flat[`${key}_${reason}`] = value[reason]
+  }
+  return flat
+}
+
+/** Rebuild the dictionary from a translate function over `flatten`'s keys. */
+export function textFrom(translate: (key: string) => string): Text {
+  const text: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(en)) {
+    text[key] =
+      typeof value === "string"
+        ? translate(key)
+        : Object.fromEntries(REASONS.map((reason) => [reason, translate(`${key}_${reason}`)]))
+  }
+  return text as Text
 }

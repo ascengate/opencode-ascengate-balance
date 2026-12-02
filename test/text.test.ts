@@ -29,3 +29,12 @@ test("details list exact amounts and notes", () => {
   assert.equal(empty[0], "Available: -$0.0031")
   assert.ok(empty.includes(t.empty) && empty.includes(t.stale))
 })
+
+test("flatten and textFrom round-trip both dictionaries", async () => {
+  const { flatten, textFrom } = await import("../src/text.ts")
+  for (const locale of ["en", "ru"] as const) {
+    const t = dictionary(locale)
+    const flat = flatten(t)
+    assert.deepEqual(textFrom((key) => flat[key]!), t)
+  }
+})
