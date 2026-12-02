@@ -2,25 +2,37 @@
 
 Ascengate balance for [OpenCode](https://opencode.ai) v2, in the terminal and the desktop app. Same idea as `dsh-ascengate-balance` and `tern-ascengate-balance`: it shows `available_usd` from `GET {BASE_URL}/v1/balance` in the prompt footer, or the key's remaining limit when that is smaller (the footer then adds "key limit").
 
-```
-/private/tmp/project    Ascengate $19.99
-```
-
 Common to both:
 
-- Shows `available_usd`, or the key's remaining limit when that is smaller (then it adds "key limit"). Red or empty-state handling when nothing is left (requests are blocked).
-- Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies it says "balance unavailable" (the terminal also greys out the last good amount). Upstream error text is never shown, only a translated reason.
+- Shows `available_usd`, or the key's remaining limit when that is smaller (then it adds "key limit").
+- Nothing is shown until a key is found. On 401/403, network errors, timeouts and bad bodies it says "balance unavailable". Upstream error text is never shown, only a translated reason.
 - Refreshes every 30 s, and 1.5 s after a model request finishes (at most once per 5 s).
 
 ## Terminal
 
-The amount sits in the prompt footer, on the home screen and in every session. `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update. English and Russian, following `LC_ALL` / `LANG`.
+The amount sits in the prompt footer, on the home screen and in every session:
+
+```
+/private/tmp/project    Ascengate $19.99
+```
+
+It turns red when nothing is left (requests are blocked), and greys out the last good amount when an update fails. `/balance` (or the command palette, **Show Ascengate balance**) opens exact amounts: available, key limit left, account balance, pending charges. **Refresh Ascengate balance** in the palette forces an update. English and Russian, following `LC_ALL` / `LANG`.
 
 ## Desktop app
 
 A **coin icon in the window titlebar**, on every screen. It shows no text by itself: OpenCode displays a titlebar pill's label only while you **hover** it.
 
-- **Hover the coin** to read the amount: `Ascengate $19.99`, `Ascengate $3.50 · key limit`, or `Ascengate: balance unavailable`.
+- **Hover the coin** to read the amount. The label depends on the state:
+
+  | State | Hover label |
+  |---|---|
+  | Key found, amount known | `Ascengate $19.99` |
+  | Key limit is smaller than the balance | `Ascengate $3.50 · key limit` |
+  | Nothing left (zero or negative) | `Ascengate $0.00` (the coin is not tinted) |
+  | Update failed and no earlier amount | `Ascengate: balance unavailable` |
+  | Update failed after a good one | the last good amount, unchanged |
+  | No key found | no coin at all |
+
 - **Click the coin** to refresh now. **Refresh Ascengate balance** is also in the command palette.
 - The coin appears once a key is found.
 - The strings follow the app's language setting (English and Russian).
